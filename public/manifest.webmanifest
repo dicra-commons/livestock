@@ -1,0 +1,8 @@
+{
+  "short_name": "DiCRA",
+  "name": "DiCRA - Livestock Dashboard",
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#C47B55",
+  "display": "standalone"
+}
