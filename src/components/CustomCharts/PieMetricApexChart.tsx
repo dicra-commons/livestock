@@ -125,28 +125,19 @@ export const PieMetricApexChart: React.FC<PieMetricChartProps> = ({ data }) => {
         filter: { type: 'none' },
       },
     },
-
-    responsive: [
-      {
-        breakpoint: 480,
-        options: {
-          chart: { width: 220 },
-        },
-      },
-    ],
   };
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-3 md:gap-6">
       {/* Chart */}
       <div className="flex w-full items-center justify-center">
-        <div className="relative w-full max-w-75 aspect-square p-4">
+        <div className="relative w-full max-w-[240px] md:max-w-75 aspect-square p-2 md:p-4">
           {/* Center Text */}
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center gap-0">
-            <span className="text-[16px] font-medium leading-none">
+            <span className="text-[12px] md:text-[16px] font-medium leading-none">
               Dominant
             </span>
-            <span className="text-[26px] font-semibold tracking-[-0.65px] uppercase">
+            <span className="text-[18px] md:text-[26px] font-semibold tracking-[-0.5px] md:tracking-[-0.65px] uppercase">
               {dominant?.label}
             </span>
           </div>
@@ -156,32 +147,33 @@ export const PieMetricApexChart: React.FC<PieMetricChartProps> = ({ data }) => {
             series={series}
             type="donut"
             height="100%"
+            width="100%"
           />
         </div>
       </div>
 
-      {/* Legend - 2 Column Grid */}
-      <div className="grid grid-cols-2 gap-4 px-4 pb-4">
+      {/* Legend - 1 Column on Mobile, 2 Column Grid on Desktop */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 px-3 pb-3 md:px-4 md:pb-4">
         {sortedData
           .filter((item) => item.value > 0)
           .map((item, i) => (
             <div
               key={item.label}
-              className="grid grid-cols-[20px_1fr_auto] items-center gap-3"
+              className="grid grid-cols-[14px_1fr_auto] md:grid-cols-[20px_1fr_auto] items-center gap-2.5 md:gap-3"
             >
               {/* Color Dot */}
               <span
-                className="h-5 w-5 rounded-full"
+                className="h-3.5 w-3.5 md:h-5 md:w-5 rounded-full"
                 style={{ backgroundColor: colors[i] }}
               />
 
               {/* Label */}
-              <span className="text-[14px] font-medium leading-none truncate">
+              <span className="text-[13px] md:text-[14px] font-medium leading-none truncate">
                 {item.label}
               </span>
 
               {/* Value */}
-              <span className="text-[14px] font-bold leading-none text-right pr-3 font-mono">
+              <span className="text-[13px] md:text-[14px] font-bold leading-none text-right pr-0 md:pr-3 font-mono">
                 {item.value.toLocaleString()}
               </span>
             </div>

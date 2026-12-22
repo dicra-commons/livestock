@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { useMediaQuery } from 'react-responsive';
 import '../maplibreWorker';
 import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -46,10 +47,13 @@ const INDIA_BOUNDS: [[number, number], [number, number]] = [
   [68.0, 7.5],
   [97.5, 37.5],
 ];
+const MOBILE_INDIA_PADDING = { top: 20, right: 16, bottom: 72, left: 16 };
+const MOBILE_MEDIA_QUERY = '(max-width: 768px)';
 
 /* Component */
 const LivestockMapView = () => {
   const { theme } = useTheme();
+  const isMobile = useMediaQuery({ maxWidth: 768 });
   const dispatch = useDispatch();
 
   const isDark = theme === 'dark';
@@ -76,6 +80,12 @@ const LivestockMapView = () => {
   //   return el;
   // };
 
+  useEffect(() => {
+    if (!mapRef.current) return;
+    mapRef.current.setMaxZoom(isMobile ? 12 : 6);
+    mapRef.current.setMinZoom(isMobile ? 2.5 : 3.5);
+  }, [isMobile]);
+
   /* Handle Drawer Close - Remove Marker & Restore View */
   useEffect(() => {
     if (!mapRef.current) return;
@@ -90,7 +100,12 @@ const LivestockMapView = () => {
       }
 
       // Restore fit-to-screen India view
-      map.fitBounds(INDIA_BOUNDS, { padding: 40, duration: 600 });
+      map.fitBounds(INDIA_BOUNDS, {
+        padding: window.matchMedia(MOBILE_MEDIA_QUERY).matches
+          ? MOBILE_INDIA_PADDING
+          : 40,
+        duration: 600,
+      });
 
       if (map.getLayer('district-highlight')) {
         map.setFilter('district-highlight', ['==', ['get', 'fid'], -1]);
@@ -224,6 +239,7 @@ const LivestockMapView = () => {
     dispatch(setIsMapLoading(true));
 
     const initialBasemap = isDark ? DARK_BASEMAP_STYLE : LIGHT_BASEMAP_STYLE;
+    const initialIsMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
 
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -265,8 +281,8 @@ const LivestockMapView = () => {
       },
       center: [78.4867, 17.385],
       zoom: 4.5,
-      minZoom: 3.5,
-      maxZoom: 6,
+      minZoom: initialIsMobile ? 2.5 : 3.5,
+      maxZoom: initialIsMobile ? 12 : 6,
       attributionControl: false,
     });
 
@@ -379,7 +395,12 @@ const LivestockMapView = () => {
       }
 
       // Fit to India bounds
-      map.fitBounds(INDIA_BOUNDS, { padding: 40, duration: 0 });
+      map.fitBounds(INDIA_BOUNDS, {
+        padding: window.matchMedia(MOBILE_MEDIA_QUERY).matches
+          ? MOBILE_INDIA_PADDING
+          : 40,
+        duration: 0,
+      });
 
       // §2.1 fix: 2-frame RAF check for cache-hit / synchronous path
       const checkState = () => {
