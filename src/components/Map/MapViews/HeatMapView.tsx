@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import { useMediaQuery } from 'react-responsive';
 import '../maplibreWorker';
 import { Protocol } from 'pmtiles';
 import { cogProtocol, locationValues } from '@geomatico/maplibre-cog-protocol';
@@ -59,10 +60,18 @@ const COG_LAYER_ID = 'thi-cog-layer';
 const INDIA_LAYER_ID = 'india-boundary-outline';
 const INDIA_SOURCE_ID = 'india-boundary';
 
+const INDIA_BOUNDS: [[number, number], [number, number]] = [
+  [68.0, 7.5],
+  [97.5, 37.5],
+];
+const MOBILE_INDIA_PADDING = { top: 20, right: 16, bottom: 72, left: 16 };
+const MOBILE_MEDIA_QUERY = '(max-width: 768px)';
+
 /* Component */
 const HeatMapView = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const isMobile = useMediaQuery({ maxWidth: 768 });
   const dispatch = useDispatch();
 
   const selectedTif = useSelector(selectSelectedTHILayer);
@@ -78,10 +87,6 @@ const HeatMapView = () => {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const protocolRegistered = useRef(false);
   const clickMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const initialViewRef = useRef<{
-    center: [number, number];
-    zoom: number;
-  } | null>(null);
 
   const [cogMin, setCogMin] = useState<number | null>(null);
   const [cogMax, setCogMax] = useState<number | null>(null);
@@ -107,6 +112,12 @@ const HeatMapView = () => {
 
   useEffect(() => {
     if (!mapRef.current) return;
+    mapRef.current.setMaxZoom(isMobile ? 12 : 6);
+    mapRef.current.setMinZoom(isMobile ? 2.5 : 3.5);
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (!mapRef.current) return;
 
     const map = mapRef.current;
 
@@ -117,14 +128,13 @@ const HeatMapView = () => {
         clickMarkerRef.current = null;
       }
 
-      // Restore original map view
-      if (initialViewRef.current) {
-        map.easeTo({
-          center: initialViewRef.current.center,
-          zoom: initialViewRef.current.zoom,
-          duration: 600,
-        });
-      }
+      // Restore fit-to-screen India view
+      map.fitBounds(INDIA_BOUNDS, {
+        padding: window.matchMedia(MOBILE_MEDIA_QUERY).matches
+          ? MOBILE_INDIA_PADDING
+          : 40,
+        duration: 600,
+      });
     }
   }, [isDrawerOpen]);
 
@@ -208,6 +218,7 @@ const HeatMapView = () => {
     if (!containerRef.current || mapRef.current) return;
 
     const initialBasemap = isDark ? DARK_BASEMAP_STYLE : LIGHT_BASEMAP_STYLE;
+    const initialIsMobile = window.matchMedia(MOBILE_MEDIA_QUERY).matches;
 
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -217,8 +228,8 @@ const HeatMapView = () => {
       },
       center: [80.9629, 23.5937],
       zoom: 4,
-      minZoom: 3.5,
-      maxZoom: 6,
+      minZoom: initialIsMobile ? 2.5 : 3.5,
+      maxZoom: initialIsMobile ? 12 : 6,
       attributionControl: false,
     });
 
@@ -227,13 +238,13 @@ const HeatMapView = () => {
 
     map.on('load', () => {
       map.setMaxBounds(MAP_MAX_BOUNDS);
-      // Save initial view once
-      if (!initialViewRef.current) {
-        initialViewRef.current = {
-          center: map.getCenter().toArray() as [number, number],
-          zoom: map.getZoom(),
-        };
-      }
+      // Fit to India bounds (same as Statistics)
+      map.fitBounds(INDIA_BOUNDS, {
+        padding: window.matchMedia(MOBILE_MEDIA_QUERY).matches
+          ? MOBILE_INDIA_PADDING
+          : 40,
+        duration: 0,
+      });
 
       /* Loading Arc: India Boundary Layer (§2.1 + §2.2) */
       const boundaryStartTime = performance.now();

@@ -33,12 +33,12 @@ export function SidePanelHeader({
 }: SidePanelHeaderProps) {
   return (
     <div className="flex w-full items-center justify-between">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-[22px] sm:text-[25.1px] font-semibold leading-none">
+      <div className="flex flex-col gap-1.5 md:gap-3">
+        <h1 className="pr-7 md:pr-0 text-[18px] sm:text-[25.1px] font-semibold leading-tight md:leading-none">
           {formatTitleCase(title)}
         </h1>
 
-        <span className="text-[14px] sm:text-[14px] font-medium text-muted-foreground">
+        <span className="text-[12px] sm:text-[14px] font-medium text-muted-foreground">
           <span className="font-semibold">Source :</span> 20th Livestock Census
         </span>
         {updatedAt && (

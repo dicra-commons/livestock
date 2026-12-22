@@ -256,7 +256,7 @@ export default function SidePanel() {
           exit={{ x: '100%' }}
           transition={{ duration: 0.45, ease: 'easeInOut' }}
           className={cn(`
-            absolute top-0 right-0 rounded-lg
+            absolute top-0 right-0 rounded-none md:rounded-lg
             h-full w-full bg-background backdrop-blur-md
             border border-border shadow-sm flex flex-col
             md:top-5 md:right-5 md:h-[95%]
@@ -265,12 +265,12 @@ export default function SidePanel() {
           `)}
         >
           {/* HEADER */}
-          <div className="sticky top-0 z-10 bg-background pt-6 px-6 pb-3 rounded-lg">
-            <div className="relative rounded-md p-5 bg-[#C47B55]/10 dark:bg-[#C47B55]/20">
+          <div className="sticky top-0 z-10 bg-background pt-4 px-4 pb-2 md:pt-6 md:px-6 md:pb-3 rounded-none md:rounded-lg">
+            <div className="relative rounded-md p-3.5 md:p-5 bg-[#C47B55]/10 dark:bg-[#C47B55]/20">
               <button
                 onClick={handleClose}
-                className="absolute -top-6 -right-6 text-xl font-bold text-foreground 
-                   hover:bg-muted h-8 w-8 flex items-center justify-center rounded-full"
+                className="absolute top-2 right-2 md:-top-6 md:-right-6 text-xl font-bold text-foreground 
+                   hover:bg-muted h-9 w-9 md:h-8 md:w-8 flex items-center justify-center rounded-full"
               >
                 ×
               </button>
@@ -282,19 +282,18 @@ export default function SidePanel() {
           </div>
 
           {/* CONTENT */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 thin-scrollbar">
+          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-20 space-y-5 md:px-6 md:py-4 md:space-y-6 thin-scrollbar">
             {/* METRICS */}
-            <section className="space-y-4">
+            <section className="space-y-3 md:space-y-4">
               <HeaderWithTooltip
                 title="Livestock Metrics"
                 content="Key livestock counts for the selected region, including total livestock and poultry populations based on the latest available census data."
+                isMobile={isMobile}
               />
 
               {isLoading && <LoaderBox />}
               {!isLoading && metrics.length > 0 && (
-                <div
-                  className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}
-                >
+                <div className="grid grid-cols-2 gap-2.5 md:gap-4">
                   {metrics.map((m) => (
                     <MetricCard key={m.id} {...m} />
                   ))}
@@ -304,10 +303,11 @@ export default function SidePanel() {
             </section>
 
             {/* CATTLE STATS */}
-            <section className="space-y-4">
+            <section className="space-y-3 md:space-y-4">
               <HeaderWithTooltip
                 title="Cattle Statistics"
                 content="Distribution of cattle and livestock categories based on actual census counts for the selected region."
+                isMobile={isMobile}
               />
 
               {isLoading && <LoaderBox />}
@@ -327,9 +327,9 @@ export default function SidePanel() {
 
 /* SMALL HELPERS */
 
-const HeaderWithTooltip = ({ title, content }: any) => (
+const HeaderWithTooltip = ({ title, content, isMobile }: any) => (
   <div className="flex items-center gap-2">
-    <h3 className="text-md font-medium uppercase text-muted-foreground">
+    <h3 className="text-sm md:text-md font-medium uppercase text-muted-foreground">
       {title}
     </h3>
     <TooltipProvider>
@@ -339,7 +339,11 @@ const HeaderWithTooltip = ({ title, content }: any) => (
             <Info size={16} />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="right" className="max-w-xs text-sm">
+        <TooltipContent
+          side={isMobile ? 'top' : 'right'}
+          collisionPadding={8}
+          className="max-w-xs text-sm"
+        >
           {content}
         </TooltipContent>
       </Tooltip>
